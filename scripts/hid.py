@@ -2,8 +2,10 @@
 """Open only the selected Toshiba, then run the reader without privileges."""
 
 import argparse
+import contextlib
 import os
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -82,7 +84,14 @@ def main():
         action="store_true",
         help="Wait for BlueZ to restore the paired device",
     )
+    p.add_argument(
+        "--stdout",
+        action="store_true",
+        help="Stream private JSON reports to a local pipe instead of disk",
+    )
     args = p.parse_args()
+    if args.stdout and sys.stdout.isatty():
+        p.error("Pipe --stdout into live.py")
     if args.mode == "host" and args.reconnect:
         p.error("Host mode requires a fresh manual start")
     if os.getuid() == 0:
@@ -100,8 +109,14 @@ def main():
                 p.error("Toshiba unavailable. Wake it with a directional key.")
             time.sleep(1)
             continue
-        with open(f"captures/hid-{time.time_ns()}.jsonl", "x") as f:
-            print("Saving to", f.name, flush=True)
+        target = (
+            contextlib.nullcontext(sys.stdout)
+            if args.stdout
+            else open(f"captures/hid-{time.time_ns()}.jsonl", "x")
+        )
+        with target as f:
+            if not args.stdout:
+                print("Saving to", f.name, flush=True)
             cmd = [
                 "/usr/bin/python3",
                 "-I",
@@ -117,7 +132,7 @@ def main():
             break
         if result.returncode != 75 or not args.reconnect:
             raise SystemExit(result.returncode)
-        print("Disconnected. Waiting for BlueZ...", flush=True)
+        print("Disconnected. Waiting for BlueZ...", file=sys.stderr, flush=True)
         time.sleep(1)
 
 

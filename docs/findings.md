@@ -31,3 +31,9 @@ A 61.102 s hold yielded 3,041 valid Opus packets and 60.82 s of 16 kHz mono audi
 This rules out a fixed 45 s cutoff. The previous listener shutdown is a suspect, not a proven cause.
 
 The BlueZ gauge read 35% throughout the clean minute. Across the broader session it moved from 39% to 37%, briefly back to 38% after reconnect, then to 35%. These were partially used cells. A runtime estimate needs a longer discharge test with measured duty cycle.
+
+## Desktop input and speech
+
+A synthetic 500 Hz signal went through Opus, the live decoder and PipeWire. A separate parec client captured the tone followed by silence from Firemic. The desktop default input stayed unchanged. The one-minute take still decodes byte-for-byte identically after sharing the decoder between live and file modes.
+
+Vosk 0.3.45 with the small English US 0.15 model correctly transcribed a short recorded test phrase offline. This was a replay of a real HID log. A live button-to-app test is still pending.

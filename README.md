@@ -49,6 +49,7 @@ The first recording was 72 packets. Each one held 80 bytes of Opus, or 20 ms of 
 
 Credit to [justanotheruseer/fire-remote-client](https://github.com/justanotheruseer/fire-remote-client) for documenting the mic handshake and Opus format on another Fire TV remote. That saved a lot of guessing.
 
+- [Use Firemic as a PipeWire input or dictate offline](docs/live.md)
 - [HID reports and GATT inventory](docs/protocol.md)
 - [Bench notes](docs/findings.md)
 - [Hardware and FCC photos](docs/hardware.md)

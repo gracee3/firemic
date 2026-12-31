@@ -87,3 +87,27 @@ Cached values omitted. Paths and flags from GetManagedObjects follow.
     servicefe02/charfe08/descfe0a 00002902-0000-1000-8000-00805f9b34fb
     servicefe02/charfe0b cfbfa004-762c-4912-a043-20e3ecde0a2d write-without-response,notify
     servicefe02/charfe0b/descfe0d 00002902-0000-1000-8000-00805f9b34fb
+
+## Can we drive the blue LED?
+
+The Toshiba flashed blue during a mic press. There's no standard LED output in its HID map and it didn't register a Linux LED device here. That leaves room for a vendor command or a light driven entirely by the remote.
+
+We read these four characteristics at idle with BlueZ ReadValue. No output was written.
+
+|Report|Idle bytes|What we know|
+|---|---|---|
+|F3|00 00 00 00 00 00 00 00 00 00|Ten-byte output. Function unknown.|
+|CC|00|The report reference says feature. The report map doesn't list it.|
+|F1|00 00 00|Three-byte input.|
+|EF|00 00 00 00|Four bytes on read, three bytes in the map. Check an actual notification before picking a layout.|
+
+An idle read could be a placeholder. Nothing here ties F3 to the LED. A useful next trace would pair an observed LED change with a specific output report from a supported host. Compare button press, listening, release and error states. Keep captures local and publish only the redacted report structure. Don't guess writes to F3 or the vendor services.
+
+To repeat the read on this model, set ADDR to the paired device address and check the adapter and paths against enumerate.py first.
+
+```bash
+for id in 0070 0073 0069 0076; do
+  busctl --system call org.bluez "/org/bluez/hci0/dev_${ADDR//:/_}/service004f/char$id" \
+    org.bluez.GattCharacteristic1 ReadValue 'a{sv}' 0
+done
+```
