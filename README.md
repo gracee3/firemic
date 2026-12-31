@@ -10,7 +10,7 @@ This is a push-to-talk recorder. It saves a WAV locally. The remote runs its sto
 
 | Remote | Result |
 | --- | --- |
-| Toshiba YKF470 (shows up as `AR`) | Recorded and played back speech on Linux |
+| Toshiba YKF470 (shows up as `AR`) | Push-to-talk works. Tested a 61-second hold on Linux. |
 | Amazon Fire TV branded lookalike | Untested. The recorder currently checks for the Toshiba HID IDs. |
 
 ## Try it
@@ -31,9 +31,9 @@ read -rp 'Remote address > ' ADDR
 /usr/bin/python3 scripts/hid.py "$ADDR"
 ```
 
-You'll get an authentication prompt to open the remote's hidraw device. The reader drops privileges before it handles any reports.
+If you need permission to open the remote, pkexec will ask. The helper drops privileges before reading any reports. Wait for `ready hold`.
 
-Hold the mic button, give it half a second, say something and release. Desktop search may pop up. That's the `AC Search` key doing its thing. The reader exits after two minutes. Use one take per run because the decoder joins all the audio packets together.
+Hold the mic button, give it half a second, say something and release. While the reader runs, Linux gives it exclusive access to the Toshiba's keyboard events. This should keep Search out of the way. All the remote's keyboard shortcuts come back when the reader exits. The reader exits after two minutes. Use one take per run because the decoder joins all the audio packets together.
 
 Decode the latest capture and play it back with your favorite WAV player.
 
@@ -53,7 +53,7 @@ Credit to [justanotheruseer/fire-remote-client](https://github.com/justanotherus
 - [Bench notes](docs/findings.md)
 - [Hardware and FCC photos](docs/hardware.md)
 
-Next up is keeping desktop search out of the way. Then I'd like to see whether the remote can keep streaming after you let go, how long the batteries last and what happens when it wanders out of range.
+[Experiment guide](docs/experiments.md) covers tap-to-toggle, longer runs, battery logging and reconnects. On the YKF470, audio stopped on release even when the laptop left the mic enabled.
 
 If you've got another model, open an issue with the model number and what worked. Please leave out addresses, serial numbers and raw captures.
 

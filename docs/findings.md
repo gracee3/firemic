@@ -7,3 +7,27 @@
 - 15:54:45 Stopped listeners after release. Device remained connected. No pairing, firmware or hardware changes.
 
 Push-to-talk demonstrated with host assistance. Continuous or host-only activation, reconnection, local buffering, endurance and standby current remain untested. Next, repeat with one second of lead-in after pressing, timed phrases and a longer hold. Measure gaps and check the start and end by ear before judging wearable suitability. Do not infer a battery lifetime from one percentage reading.
+
+## 16:10–16:13 · Can we let go of the button?
+
+The kernel accepted EVIOCGRAB on the Toshiba keyboard interface. The desktop user reported no Search window. The first reported press left no trace in hidraw, so we subscribed to BlueZ notifications as well. Right and a second mic press came through both paths.
+
+- With no button press, a 4.009 s F2 enable window produced zero F0 reports.
+- With a 3.301 s physical press, the first audio arrived 301 ms after enable. All 151 packets matched byte for byte between BlueZ and hidraw. They decoded to 3.02 s of audio. Median gap 20 ms, longest 40.96 ms.
+- We deliberately kept F2 enabled for another second. The final packet arrived just before release. Zero packets followed release. The reader reset the latch after its stall timer fired.
+
+So the simple latch experiment failed on this firmware. We haven't ruled out a different command. The blue LED alone isn't a reliable indication of audio at the host.
+
+## 16:13–16:15 · Long press and reconnect
+
+The first long hold yielded 2,240 decodable packets (44.80 s). Median gap 20 ms, max 78.82 ms, three gaps above 50 ms. All 2,233 packets seen by the comparison listener matched the HID stream in order. HID went quiet 122 ms after the D-Bus comparison script exited. The operator released the button but hidraw never saw the release. This run can't establish a firmware cutoff. Avoid overlapping the GATT probe with the reader.
+
+We disconnected just the Toshiba through bluetoothctl, requested a connection again and prompted the user to wake it. The kernel allocated a new HID instance. With --reconnect the reader detected the loss, reacquired the keyboard grab on the new instance and opened a fresh capture. The next press gave 127 decodable packets (2.54 s) and a release event. This verifies reader recovery after BlueZ reconnects. Spontaneous recovery after sleep or range loss still needs a field test.
+
+## 16:16 · One minute, hidraw alone
+
+A 61.102 s hold yielded 3,041 valid Opus packets and 60.82 s of 16 kHz mono audio. First packet at 301.1 ms. Median gap 20 ms. Two gaps above 50 ms, max 80.01 ms. Release and the host stop write both appeared in the log. The packet count fits the elapsed time after startup. There is no independent sequence counter to prove zero loss.
+
+This rules out a fixed 45 s cutoff. The previous listener shutdown is a suspect, not a proven cause.
+
+The BlueZ gauge read 35% throughout the clean minute. Across the broader session it moved from 39% to 37%, briefly back to 38% after reconnect, then to 35%. These were partially used cells. A runtime estimate needs a longer discharge test with measured duty cycle.
