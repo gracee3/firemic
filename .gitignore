@@ -1,0 +1,11 @@
+captures/
+recordings/
+__pycache__/
+*.wav
+*.opus
+*.jsonl
+*.pcap*
+*.btsnoop
+*.log
+.venv/
+.ruff_cache/
